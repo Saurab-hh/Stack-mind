@@ -44,23 +44,34 @@ describe("AuthPage", () => {
     vi.clearAllMocks();
   });
 
-  it("renders Dot Dot auth layout and interactive security architecture stages", () => {
-    render(
+  it("renders orbital ring layout with alternating ring rotations and file nodes", () => {
+    const { container } = render(
       <MemoryRouter>
         <AuthPage onAuthenticated={vi.fn()} />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Access your workspace")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Password/i, { selector: "input" })).toBeInTheDocument();
-    expect(screen.getByText(/AUTH_PIPELINE \/\/ HS256/i)).toBeInTheDocument();
+    expect(screen.getByText("Enter the mind of your code")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Pilot email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Access key/i, { selector: "input" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Launch$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Dock with GitHub/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Encrypted OAuth Vault/i }));
-    expect(screen.getByText(/CREDENTIAL_VAULT \/\/ FERNET_AT_REST/i)).toBeInTheDocument();
+    // Verify orbital nodes
+    for (const label of ["auth.py", "api.ts", "models.py", "security.py", "database.py", "LoginPage.tsx"]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+
+    // Verify 4 concentric rings alternate direction (CW, CCW, CW, CCW)
+    const rings = container.querySelectorAll("svg circle[style*='orbit-spin']");
+    expect(rings).toHaveLength(4);
+    expect((rings[0] as SVGCircleElement).style.animation).not.toContain("reverse");
+    expect((rings[1] as SVGCircleElement).style.animation).toContain("reverse");
+    expect((rings[2] as SVGCircleElement).style.animation).not.toContain("reverse");
+    expect((rings[3] as SVGCircleElement).style.animation).toContain("reverse");
   });
 
-  it("toggles between Sign in and Create account modes and password visibility", () => {
+  it("toggles between login and registration modes, GitHub note, and password visibility", () => {
     render(
       <MemoryRouter>
         <AuthPage onAuthenticated={vi.fn()} />
@@ -69,16 +80,21 @@ describe("AuthPage", () => {
 
     expect(screen.queryByLabelText(/Username/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: /Create account/i }));
-    expect(screen.getByText("Create developer account")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Create an account/i }));
+    expect(screen.getByText("Create your pilot account")).toBeInTheDocument();
     expect(screen.getByLabelText(/Username/i)).toBeInTheDocument();
 
-    const passwordInput = screen.getByLabelText(/Password/i, { selector: "input" }) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/Access key/i, {
+      selector: "input",
+    }) as HTMLInputElement;
     expect(passwordInput.type).toBe("password");
 
     fireEvent.click(screen.getByRole("button", { name: /Show password/i }));
     expect(passwordInput.type).toBe("text");
     expect(screen.getByRole("button", { name: /Hide password/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Dock with GitHub/i }));
+    expect(screen.getByText(/connect your GitHub OAuth account/i)).toBeInTheDocument();
   });
 
   it("authenticates existing user and navigates to /dashboard", async () => {
@@ -95,13 +111,13 @@ describe("AuthPage", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText(/Email address/i), {
+    fireEvent.change(screen.getByLabelText(/Pilot email/i), {
       target: { value: "dev@stackmind.io" },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i, { selector: "input" }), {
+    fireEvent.change(screen.getByLabelText(/Access key/i, { selector: "input" }), {
       target: { value: "supersecret123" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Sign in to StackMind/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Launch$/i }));
 
     await waitFor(() => {
       expect(apiClient.login).toHaveBeenCalledWith({
@@ -130,17 +146,17 @@ describe("AuthPage", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: /Create account/i }));
-    fireEvent.change(screen.getByLabelText(/Email address/i), {
+    fireEvent.click(screen.getByRole("button", { name: /Create an account/i }));
+    fireEvent.change(screen.getByLabelText(/Pilot email/i), {
       target: { value: "dev@stackmind.io" },
     });
     fireEvent.change(screen.getByLabelText(/Username/i), {
       target: { value: "sourav-dev" },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i, { selector: "input" }), {
+    fireEvent.change(screen.getByLabelText(/Access key/i, { selector: "input" }), {
       target: { value: "supersecret123" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Create workspace account/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Create account$/i }));
 
     await waitFor(() => {
       expect(apiClient.register).toHaveBeenCalledWith({
@@ -151,10 +167,9 @@ describe("AuthPage", () => {
       expect(onAuthenticated).toHaveBeenCalledWith(mockUser);
     });
 
-    // Error state check
-    fireEvent.click(screen.getByRole("tab", { name: /Sign in/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
     vi.mocked(apiClient.login).mockRejectedValueOnce(new Error("Invalid credentials"));
-    fireEvent.click(screen.getByRole("button", { name: /Sign in to StackMind/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Launch$/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid credentials");
   });
