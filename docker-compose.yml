@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stackmind-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-stackmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stackmind}
+      POSTGRES_DB: ${POSTGRES_DB:-stackmind}
+    ports:
+      - "5432:5432"
+    volumes:
+      - stackmind_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stackmind} -d ${POSTGRES_DB:-stackmind}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: stackmind-backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-stackmind}:${POSTGRES_PASSWORD:-stackmind}@postgres:5432/${POSTGRES_DB:-stackmind}
+      FRONTEND_URL: http://localhost:5173
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - stackmind_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infra/docker/frontend.Dockerfile
+    container_name: stackmind-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  stackmind_pg_data:
+  stackmind_data:

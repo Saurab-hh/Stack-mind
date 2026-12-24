@@ -1,0 +1,490 @@
+{
+  "experiment_name": "StackMind Stage-1 Retrieval Benchmark",
+  "generated_at": "2026-12-16T00:20:16.132770+00:00",
+  "repository": "pallets/markupsafe",
+  "commit_sha": "4e111271b1494995708a9e878a10829b5e10c7ba",
+  "embedding_provider": "local",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "top_k": 10,
+  "dep_hops": 1,
+  "rrf_k": 60,
+  "num_queries": 8,
+  "dataset": "research/datasets/markupsafe_issues.json",
+  "systems": {
+    "vector": {
+      "precision_at_5": 0.4083,
+      "recall_at_5": 0.8125,
+      "precision_at_10": 0.3929,
+      "recall_at_10": 0.8125,
+      "mrr": 0.9375,
+      "avg_latency_ms": 158.33
+    },
+    "bm25_vector": {
+      "precision_at_5": 0.4208,
+      "recall_at_5": 0.8125,
+      "precision_at_10": 0.4244,
+      "recall_at_10": 0.875,
+      "mrr": 0.8542,
+      "avg_latency_ms": 24.07
+    },
+    "dependency_hybrid": {
+      "precision_at_5": 0.6958,
+      "recall_at_5": 0.75,
+      "precision_at_10": 0.7024,
+      "recall_at_10": 0.8125,
+      "mrr": 0.8542,
+      "avg_latency_ms": 24.58
+    }
+  },
+  "per_instance": [
+    {
+      "instance_id": "markupsafe-loc-01",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "src/markupsafe/_native.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py",
+        "src/markupsafe/_native.py",
+        "README.md"
+      ],
+      "precision_at_5": 0.5,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.5,
+      "recall_at_10": 1.0,
+      "latency_ms": 1035.93
+    },
+    {
+      "instance_id": "markupsafe-loc-02",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "README.md",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.3333,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.3333,
+      "recall_at_10": 1.0,
+      "latency_ms": 37.5
+    },
+    {
+      "instance_id": "markupsafe-loc-03",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py",
+        "src/markupsafe/_native.py",
+        "README.md"
+      ],
+      "precision_at_5": 0.5,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.5,
+      "recall_at_10": 1.0,
+      "latency_ms": 26.14
+    },
+    {
+      "instance_id": "markupsafe-loc-04",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/_native.py",
+        "tests/test_escape.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/_native.py",
+        "src/markupsafe/__init__.py",
+        "src/markupsafe/_speedups.c",
+        "tests/test_escape.py",
+        "src/markupsafe/_speedups.pyi",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.3333,
+      "recall_at_10": 1.0,
+      "latency_ms": 38.35
+    },
+    {
+      "instance_id": "markupsafe-loc-05",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "README.md",
+        "src/markupsafe/_native.py",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.5,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.5,
+      "recall_at_10": 1.0,
+      "latency_ms": 29.66
+    },
+    {
+      "instance_id": "markupsafe-loc-06",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_exception_custom_html.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.5,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.5,
+      "recall_at_10": 0.5,
+      "latency_ms": 49.45
+    },
+    {
+      "instance_id": "markupsafe-loc-07",
+      "mode": "vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "README.md",
+        "src/markupsafe/_native.py"
+      ],
+      "precision_at_5": 0.3333,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.3333,
+      "recall_at_10": 0.5,
+      "latency_ms": 24.51
+    },
+    {
+      "instance_id": "markupsafe-loc-08",
+      "mode": "vector",
+      "ground_truth_files": [
+        "tests/test_leak.py",
+        "src/markupsafe/__init__.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/_speedups.c",
+        "tests/test_leak.py",
+        "tests/test_ext_init.py",
+        "src/markupsafe/_speedups.pyi",
+        ".github/workflows/tests.yaml",
+        "tests/conftest.py",
+        "bench.py"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.1429,
+      "recall_at_10": 0.5,
+      "latency_ms": 25.1
+    },
+    {
+      "instance_id": "markupsafe-loc-01",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "src/markupsafe/_native.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py",
+        "README.md"
+      ],
+      "precision_at_5": 0.3333,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.3333,
+      "recall_at_10": 0.5,
+      "latency_ms": 35.29
+    },
+    {
+      "instance_id": "markupsafe-loc-02",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.5,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.5,
+      "recall_at_10": 1.0,
+      "latency_ms": 24.38
+    },
+    {
+      "instance_id": "markupsafe-loc-03",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py",
+        "README.md",
+        "pyproject.toml",
+        "src/markupsafe/_native.py"
+      ],
+      "precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.4,
+      "recall_at_10": 1.0,
+      "latency_ms": 21.55
+    },
+    {
+      "instance_id": "markupsafe-loc-04",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/_native.py",
+        "tests/test_escape.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/_native.py",
+        "src/markupsafe/__init__.py",
+        "src/markupsafe/_speedups.pyi",
+        "tests/test_markupsafe.py",
+        "README.md",
+        "src/markupsafe/_speedups.c",
+        "bench.py"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.1429,
+      "recall_at_10": 0.5,
+      "latency_ms": 31.38
+    },
+    {
+      "instance_id": "markupsafe-loc-05",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py",
+        "pyproject.toml",
+        "README.md",
+        "tests/test_escape.py"
+      ],
+      "precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.4,
+      "recall_at_10": 1.0,
+      "latency_ms": 18.75
+    },
+    {
+      "instance_id": "markupsafe-loc-06",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_exception_custom_html.py"
+      ],
+      "retrieved_files": [
+        "tests/test_markupsafe.py",
+        "src/markupsafe/__init__.py",
+        "tests/test_exception_custom_html.py"
+      ],
+      "precision_at_5": 0.6667,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.6667,
+      "recall_at_10": 1.0,
+      "latency_ms": 19.88
+    },
+    {
+      "instance_id": "markupsafe-loc-07",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "README.md",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.6667,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.6667,
+      "recall_at_10": 1.0,
+      "latency_ms": 22.1
+    },
+    {
+      "instance_id": "markupsafe-loc-08",
+      "mode": "bm25_vector",
+      "ground_truth_files": [
+        "tests/test_leak.py",
+        "src/markupsafe/__init__.py"
+      ],
+      "retrieved_files": [
+        "tests/test_ext_init.py",
+        "src/markupsafe/_speedups.pyi",
+        "tests/test_leak.py",
+        "src/markupsafe/_speedups.c",
+        "tests/conftest.py",
+        "src/markupsafe/__init__.py",
+        "setup.py"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.2857,
+      "recall_at_10": 1.0,
+      "latency_ms": 19.19
+    },
+    {
+      "instance_id": "markupsafe-loc-01",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "src/markupsafe/_native.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 0.5,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.5,
+      "recall_at_10": 0.5,
+      "latency_ms": 20.61
+    },
+    {
+      "instance_id": "markupsafe-loc-02",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_10": 1.0,
+      "recall_at_10": 1.0,
+      "latency_ms": 31.26
+    },
+    {
+      "instance_id": "markupsafe-loc-03",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_10": 1.0,
+      "recall_at_10": 1.0,
+      "latency_ms": 21.36
+    },
+    {
+      "instance_id": "markupsafe-loc-04",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/_native.py",
+        "tests/test_escape.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/_native.py",
+        "src/markupsafe/_speedups.pyi",
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py",
+        "README.md",
+        "src/markupsafe/_speedups.c"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.1667,
+      "recall_at_10": 0.5,
+      "latency_ms": 32.86
+    },
+    {
+      "instance_id": "markupsafe-loc-05",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_10": 1.0,
+      "recall_at_10": 1.0,
+      "latency_ms": 23.92
+    },
+    {
+      "instance_id": "markupsafe-loc-06",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_exception_custom_html.py"
+      ],
+      "retrieved_files": [
+        "tests/test_markupsafe.py",
+        "src/markupsafe/__init__.py",
+        "tests/test_exception_custom_html.py"
+      ],
+      "precision_at_5": 0.6667,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.6667,
+      "recall_at_10": 1.0,
+      "latency_ms": 23.39
+    },
+    {
+      "instance_id": "markupsafe-loc-07",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "src/markupsafe/__init__.py",
+        "tests/test_markupsafe.py"
+      ],
+      "retrieved_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "precision_at_10": 1.0,
+      "recall_at_10": 0.5,
+      "latency_ms": 17.36
+    },
+    {
+      "instance_id": "markupsafe-loc-08",
+      "mode": "dependency_hybrid",
+      "ground_truth_files": [
+        "tests/test_leak.py",
+        "src/markupsafe/__init__.py"
+      ],
+      "retrieved_files": [
+        "tests/test_ext_init.py",
+        "src/markupsafe/_speedups.pyi",
+        "tests/test_leak.py",
+        "src/markupsafe/_speedups.c",
+        "tests/conftest.py",
+        "src/markupsafe/__init__.py",
+        "setup.py"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "precision_at_10": 0.2857,
+      "recall_at_10": 1.0,
+      "latency_ms": 25.91
+    }
+  ]
+}

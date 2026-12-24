@@ -1,0 +1,89 @@
+[
+  {
+    "instance_id": "markupsafe-loc-01",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "escape() and escape_silent() HTML character escaping behavior when passing None or Markup instances",
+    "ground_truth_files": [
+      "src/markupsafe/__init__.py",
+      "src/markupsafe/_native.py"
+    ],
+    "notes": "Cross-module wrapper and pure-Python fallback implementation"
+  },
+  {
+    "instance_id": "markupsafe-loc-02",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "Markup.__html_format__ and EscapeFormatter format_field behavior with __html__ protocol objects",
+    "ground_truth_files": [
+      "src/markupsafe/__init__.py"
+    ],
+    "notes": "Formatting protocol implementation"
+  },
+  {
+    "instance_id": "markupsafe-loc-03",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "striptags() HTML tag and comment stripping plus whitespace collapsing in Markup",
+    "ground_truth_files": [
+      "src/markupsafe/__init__.py",
+      "tests/test_markupsafe.py"
+    ],
+    "notes": "HTML stripping logic and core test suite"
+  },
+  {
+    "instance_id": "markupsafe-loc-04",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "Pure Python _escape_inner fallback implementation for replacing &, >, <, ', and \" characters",
+    "ground_truth_files": [
+      "src/markupsafe/_native.py",
+      "tests/test_escape.py"
+    ],
+    "notes": "Direct fallback helper and escape test suite"
+  },
+  {
+    "instance_id": "markupsafe-loc-05",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "Markup.unescape() converting HTML entities back into plain unescaped strings",
+    "ground_truth_files": [
+      "src/markupsafe/__init__.py",
+      "tests/test_markupsafe.py"
+    ],
+    "notes": "Entity unescaping and unit tests"
+  },
+  {
+    "instance_id": "markupsafe-loc-06",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "Exception safety and TypeError handling when formatting invalid objects with Markup",
+    "ground_truth_files": [
+      "src/markupsafe/__init__.py",
+      "tests/test_exception_custom_html.py"
+    ],
+    "notes": "Custom __html__ exception propagation"
+  },
+  {
+    "instance_id": "markupsafe-loc-07",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "Soft string subclassing and Markup.join / Markup.split preserving safe HTML escaping semantics",
+    "ground_truth_files": [
+      "src/markupsafe/__init__.py",
+      "tests/test_markupsafe.py"
+    ],
+    "notes": "String method overrides on Markup"
+  },
+  {
+    "instance_id": "markupsafe-loc-08",
+    "repo": "pallets/markupsafe",
+    "base_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "problem_statement": "Leak checking and memory/refcount verification for C speedups vs pure Python _speedups",
+    "ground_truth_files": [
+      "tests/test_leak.py",
+      "src/markupsafe/__init__.py"
+    ],
+    "notes": "Refcount leak test importing markupsafe"
+  }
+]

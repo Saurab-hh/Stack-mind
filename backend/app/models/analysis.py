@@ -1,0 +1,217 @@
+import uuid
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.mixins import JSONBCompat, UUIDTimestampMixin
+
+
+class AnalysisSession(UUIDTimestampMixin, Base):
+    """Tracked agent workflow execution with reproducibility and observability metadata."""
+
+    __tablename__ = "analysis_sessions"
+
+    repository_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("repository_versions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    triggered_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    analysis_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    commit_sha: Mapped[str] = mapped_column(String(40), nullable=False)
+    model_provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    model_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    retrieval_config: Mapped[dict] = mapped_column(JSONBCompat, default=dict, nullable=False)
+    experiment_metadata: Mapped[dict] = mapped_column(JSONBCompat, default=dict, nullable=False)
+    target_scope: Mapped[dict] = mapped_column(JSONBCompat, default=dict, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="queued", nullable=False)
+    total_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    estimated_cost_usd: Mapped[float] = mapped_column(Numeric(10, 6), default=0.0, nullable=False)
+    total_latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    bug_findings: Mapped[list["BugFinding"]] = relationship(
+        back_populates="session",
+        cascade="all, delete-orphan",
+    )
+    code_reviews: Mapped[list["CodeReview"]] = relationship(
+        back_populates="session",
+        cascade="all, delete-orphan",
+    )
+    generated_tests: Mapped[list["GeneratedTest"]] = relationship(
+        back_populates="session",
+        cascade="all, delete-orphan",
+    )
+    agent_logs: Mapped[list["AgentExecutionLog"]] = relationship(
+        back_populates="session",
+        cascade="all, delete-orphan",
+    )
+
+
+class BugFinding(UUIDTimestampMixin, Base):
+    """Evidence-backed bug report produced by analysis agents."""
+
+    __tablename__ = "bug_findings"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_sessions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    repository_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("repository_versions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    confidence: Mapped[str] = mapped_column(String(32), nullable=False)
+    category: Mapped[str] = mapped_column(String(64), nullable=False)
+    file_path: Mapped[str] = mapped_column(Text, nullable=False)
+    start_line: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_line: Mapped[int] = mapped_column(Integer, nullable=False)
+    code_snippet: Mapped[str] = mapped_column(Text, nullable=False)
+    root_cause: Mapped[str] = mapped_column(Text, nullable=False)
+    verification_evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    suggested_fix: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="open", nullable=False)
+
+    session: Mapped["AnalysisSession"] = relationship(back_populates="bug_findings")
+    proposed_patches: Mapped[list["ProposedPatch"]] = relationship(
+        back_populates="bug_finding",
+        cascade="all, delete-orphan",
+    )
+
+
+class CodeReview(UUIDTimestampMixin, Base):
+    """AI code review finding."""
+
+    __tablename__ = "code_reviews"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_sessions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    pr_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    file_path: Mapped[str] = mapped_column(Text, nullable=False)
+    line_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    category: Mapped[str] = mapped_column(String(64), nullable=False)
+    comment: Mapped[str] = mapped_column(Text, nullable=False)
+    suggestion_snippet: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    session: Mapped["AnalysisSession"] = relationship(back_populates="code_reviews")
+
+
+class GeneratedTest(UUIDTimestampMixin, Base):
+    """Unit test suite generated by TestGenAgent."""
+
+    __tablename__ = "generated_tests"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_sessions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    bug_finding_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("bug_findings.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    target_file: Mapped[str] = mapped_column(Text, nullable=False)
+    test_file_path: Mapped[str] = mapped_column(Text, nullable=False)
+    framework: Mapped[str] = mapped_column(String(32), default="pytest", nullable=False)
+    test_code: Mapped[str] = mapped_column(Text, nullable=False)
+    edge_cases_covered: Mapped[list] = mapped_column(JSONBCompat, default=list, nullable=False)
+
+    session: Mapped["AnalysisSession"] = relationship(back_populates="generated_tests")
+
+
+class ProposedPatch(UUIDTimestampMixin, Base):
+    """Minimal diff proposed by CodeRepairAgent, gated by human approval."""
+
+    __tablename__ = "proposed_patches"
+
+    bug_finding_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("bug_findings.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    unified_diff: Mapped[str] = mapped_column(Text, nullable=False)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    affected_files: Mapped[list] = mapped_column(JSONBCompat, default=list, nullable=False)
+    impact_nodes: Mapped[list] = mapped_column(JSONBCompat, default=list, nullable=False)
+    approval_status: Mapped[str] = mapped_column(
+        String(32), default="pending_review", nullable=False
+    )
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verification_status: Mapped[str] = mapped_column(
+        String(32), default="unverified", nullable=False
+    )
+
+    bug_finding: Mapped["BugFinding"] = relationship(back_populates="proposed_patches")
+
+
+class TestExecution(UUIDTimestampMixin, Base):
+    """Result of running a generated test or patch inside an isolated Docker sandbox."""
+
+    __tablename__ = "test_executions"
+
+    repository_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("repository_versions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    generated_test_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("generated_tests.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    proposed_patch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("proposed_patches.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    is_baseline: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="queued", nullable=False)
+    exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    stdout: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    stderr: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    regression_detected: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class AgentExecutionLog(UUIDTimestampMixin, Base):
+    """Per-step observability log for LangGraph agent executions."""
+
+    __tablename__ = "agent_execution_logs"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_sessions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    agent_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    step_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    model_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    input_summary: Mapped[dict] = mapped_column(JSONBCompat, default=dict, nullable=False)
+    output_summary: Mapped[dict] = mapped_column(JSONBCompat, default=dict, nullable=False)
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    retrieval_latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    estimated_cost_usd: Mapped[float] = mapped_column(Numeric(10, 6), default=0.0, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    error_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    session: Mapped["AnalysisSession"] = relationship(back_populates="agent_logs")
